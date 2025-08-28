@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五张图片展示</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #fdfdfd;
+            text-align: center;
+        }
+        img {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+        /* 全屏遮罩层 */
+       #overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.95);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    overflow: auto; /* 新增这一行 */
+    z-index: 1000;
+}
+        #overlay img {
+    width: auto;      /* 保持原始宽度 */
+    height: auto;     /* 保持原始高度 */
+    max-width: none;  /* 不限制屏幕宽度 */
+    max-height: none; /* 不限制屏幕高度 */
+}
+        .arrow:hover { opacity: 1; }
+        #prev { left: 15px; }
+        #next { right: 15px; }
+    </style>
+</head>
+<body>
+
+    <!-- 图片展示 -->
+    <img src="新建文件夹/pic1PNG.png" width="4800" height="6448" alt="" onclick="showImage(0)">
+    <img src="新建文件夹/pic2PNG.png" width="8640" height="5936" alt="" onclick="showImage(1)">
+    <img src="新建文件夹/pic3PNG.png" width="8640" height="5936" alt="" onclick="showImage(2)">
+    <img src="新建文件夹/pic4.jpg.png" width="3508" height="6993" alt="" onclick="showImage(3)">
+    <img src="新建文件夹/pic5.jpg.png" width="3508" height="4961" alt="" onclick="showImage(4)">
+
+    <!-- 全屏显示层 -->
+    <div id="overlay" onclick="hideImage(event)">
+        <span id="prev" class="arrow" onclick="showPrev(event)">&#10094;</span>
+        <img id="overlay-img" src="新建文件夹/pic1PNG.png" alt="">
+        <span id="next" class="arrow" onclick="showNext(event)">&#10095;</span>
+    </div>
+
+    <script>
+        const images = [
+            "新建文件夹/pic1PNG.png",
+            "新建文件夹/pic2PNG.png",
+            "新建文件夹/pic3PNG.png",
+            "新建文件夹/pic4.jpg.png",
+            "新建文件夹/pic5.jpg.png"
+        ];
+        let currentIndex = 0;
+        let startX = 0;
+
+        function showImage(index) {
+            currentIndex = index;
+            document.getElementById('overlay-img').src = images[currentIndex];
+            document.getElementById('overlay').style.display = 'flex';
+        }
+
+        function hideImage(e) {
+            if(e.target.id === "overlay") document.getElementById('overlay').style.display = 'none';
+        }
+
+        function showNext(e) {
+            if(e) e.stopPropagation();
+            currentIndex = (currentIndex + 1) % images.length;
+            document.getElementById('overlay-img').src = images[currentIndex];
+        }
+
+        function showPrev(e) {
+            if(e) e.stopPropagation();
+            currentIndex = (currentIndex - 1 + images.length) % images.length;
+            document.getElementById('overlay-img').src = images[currentIndex];
+        }
+
+        // 手机滑动切换
+        const overlay = document.getElementById('overlay');
+        overlay.addEventListener("touchstart", e => { startX = e.touches[0].clientX; });
+        overlay.addEventListener("touchend", e => {
+            let deltaX = e.changedTouches[0].clientX - startX;
+            if(deltaX > 50) showPrev();
+            if(deltaX < -50) showNext();
+        });
+
+        // 键盘操作
+        document.addEventListener("keydown", e => {
+            if(document.getElementById('overlay').style.display === 'flex'){
+                if(e.key === "ArrowRight") showNext();
+                if(e.key === "ArrowLeft") showPrev();
+                if(e.key === "Escape") document.getElementById('overlay').style.display = 'none';
+            }
+        });
+    </script>
+
+</body>
+</html>
